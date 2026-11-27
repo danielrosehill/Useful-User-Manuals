@@ -36,7 +36,7 @@ fill it in. Rules:
 - **Faithful.** Keep the manufacturer's steps, values, timings and warnings. Reword for
   clarity, never for meaning. Put a `#cite-src[...]` after each step or block naming the
   original section or page.
-- **Safety stays** if it bears on the content kept (batteries, charging, mains power,
+- **Safety stays** unless the user asks to skip it (then drop it and say so in one line) if it bears on the content kept (batteries, charging, mains power,
   heat, water), shortened but not softened. Legal and regulatory boilerplate goes.
 - **Separate what isn't from the manual.** Use `#gap[...]` where the manual is silent on
   something the user needs, and `#inferred[...]` for general knowledge you add. Never blend

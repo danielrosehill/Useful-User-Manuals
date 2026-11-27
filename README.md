@@ -12,6 +12,7 @@ This plugin fetches the official manual and then gives you one of three things:
 | `trim-manual` | The original pages you want, unaltered, behind an attribution cover | Maps every page (language per line, OCR for pages without text, hints for warranty, safety and regulatory text), proposes keep and drop, extracts |
 | `rewrite-manual` | A clean manual in one language with only the sections you want | Text extraction and OCR, plus reading the diagrams; each step cites its page in the original |
 | `how-to-guide` | A 1–2 page PDF answering one question ("how do I switch my headset between laptop and phone?") | Finds the answer in the manual and the maker's help pages, and says plainly when there's no official answer |
+| `simple-manual` | A dead-simple English step-by-step PDF from photos or a scan of a paper booklet in any language: one action per checkbox, big numbered steps, the original diagrams | Reads the page images (fixing page order), borrows cleaner diagrams from another edition of the same manual, translates the meaning, keeps only safety that changes what you do (or none, if you ask) |
 
 ## Attribution is built in
 

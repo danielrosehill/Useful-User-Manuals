@@ -1,9 +1,20 @@
 {
   "name": "useful-user-manuals",
-  "version": "0.1.0",
-  "description": "Turn bloated product manuals into useful ones: fetch the official PDF, trim it to your language and the sections you need, rewrite it into a clean manual, or produce a one-task how-to guide. Every output cites the original and says it was generated.",
-  "author": { "name": "Daniel Rosehill", "url": "https://github.com/danielrosehill" },
+  "version": "0.2.0",
+  "description": "Turn bloated product manuals into useful ones: fetch the official PDF, trim it to your language and the sections you need, rewrite it into a clean manual, produce a one-task how-to guide, or turn photos of a foreign-language paper booklet into a dead-simple English step-by-step manual. Every output cites the original and says it was generated.",
+  "author": {
+    "name": "Daniel Rosehill",
+    "url": "https://github.com/danielrosehill"
+  },
   "repository": "https://github.com/danielrosehill/Useful-User-Manuals",
   "license": "MIT",
-  "keywords": ["user-manual", "pdf", "how-to", "ocr", "typst", "documentation", "quick-start-guide"]
+  "keywords": [
+    "user-manual",
+    "pdf",
+    "how-to",
+    "ocr",
+    "typst",
+    "documentation",
+    "quick-start-guide"
+  ]
 }
