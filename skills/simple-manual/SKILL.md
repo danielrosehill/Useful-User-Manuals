@@ -24,6 +24,13 @@ fewest words, one action per line, nothing to interpret. First made 2026-11-27 f
   the same drawings. If the drawings match, crop the diagrams from the clean PDF
   (`pdftoppm -r 150` + `convert -crop`) instead of using a blurry photo. Check that the
   steps really match; say which edition the pictures come from.
+- **No usable drawing?** (a grey photo, callouts in another language, a legend on another
+  page): redraw it with English labels, then check it against the original. `docs/diagrams.md`.
+- Settings: `profile.env` and `simple-manual.md` in the overlay
+  (`$USEFUL_USER_MANUALS_HOME`, `$CLAUDE_USER_DATA/useful-user-manuals/`,
+  `~/.claude-user-data/useful-user-manuals/`) win over these defaults, e.g. where to deliver.
+- Want it as audio too? Write the steps first, then run `audio-manual` from them, keeping
+  the step numbers.
 
 ## 2. Agree the scope (ask only if unclear)
 

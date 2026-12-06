@@ -17,6 +17,11 @@ attribution footer, and the title block cites the original.
 - **Read the diagrams.** Render pages (`pdftoppm -r 110 -png`; crop big posters into
   quarters) and look at them. Button presses (×1, ×2, 2 s), LED colours and spoken prompts are
   often only in the pictures. Text extraction alone misses them.
+- **Diagrams for the output:** crop them from the original; redraw one (fal, English labels)
+  only when the crop won't work for the reader. Rules and the check: `docs/diagrams.md`.
+- Settings: `profile.env` and `rewrite-manual.md` in the overlay
+  (`$USEFUL_USER_MANUALS_HOME`, `$CLAUDE_USER_DATA/useful-user-manuals/`,
+  `~/.claude-user-data/useful-user-manuals/`) win over these defaults, e.g. where to deliver.
 
 ## 2. Agree the scope
 

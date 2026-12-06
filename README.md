@@ -13,6 +13,27 @@ This plugin fetches the official manual and then gives you one of three things:
 | `rewrite-manual` | A clean manual in one language with only the sections you want | Text extraction and OCR, plus reading the diagrams; each step cites its page in the original |
 | `how-to-guide` | A 1–2 page PDF answering one question ("how do I switch my headset between laptop and phone?") | Finds the answer in the manual and the maker's help pages, and says plainly when there's no official answer |
 | `simple-manual` | A dead-simple English step-by-step PDF from photos or a scan of a paper booklet in any language: one action per checkbox, big numbered steps, the original diagrams | Reads the page images (fixing page order), borrows cleaner diagrams from another edition of the same manual, translates the meaning, keeps only safety that changes what you do (or none, if you ask) |
+| `audio-manual` | A narrated manual: one short MP3 per task ("Cleaning the filter", "Which programme"), plus a playlist | Writes a script for listening, renders it with fal Kokoro or your own TTS voice in short chunks, then transcribes every track to catch dropped text |
+
+## Diagrams
+
+`simple-manual` and `rewrite-manual` crop the original drawings. When a drawing won't work for
+the reader (a grey photo, callouts in another language) they can redraw it on fal with English
+labels and check it against the original first: `docs/diagrams.md`.
+
+## Your settings (overlay)
+
+Nothing personal lives in this plugin. Your own voice, delivery targets and notes go in a data
+folder outside it, found at `$USEFUL_USER_MANUALS_HOME`, `$CLAUDE_USER_DATA/useful-user-manuals/`
+or `~/.claude-user-data/useful-user-manuals/`:
+
+- `profile.env`: `UUM_TTS_COMMAND` (your TTS, a shell command with `{text}` and `{out}`),
+  `UUM_TTS_MAX_WORDS`, `UUM_TTS_TEMPO`, `UUM_TTS_VOICE`, `UUM_DIAGRAM_ENDPOINT`, plus any keys your
+  notes refer to
+- `<skill-name>.md`: private notes for one skill (e.g. "deliver to this folder, attach to the
+  inventory record"). They win over the skill's defaults.
+
+Secrets are read from the environment by name (`FAL_KEY`); none are stored here.
 
 ## Attribution is built in
 
@@ -29,6 +50,7 @@ same information in a footer on every page. The guides keep three kinds of conte
 
 - [`uv`](https://docs.astral.sh/uv/). The script declares its own dependency (`pypdf`).
 - [`typst`](https://typst.app) to render PDFs
+- For diagrams and audio: `ffmpeg`, and `FAL_KEY` (fal.ai) unless your overlay sets your own TTS command
 - Optional: `pdftotext` / `pdftoppm` (poppler-utils) for better text and page images, and
   `tesseract` for OCR of scanned pages
 
@@ -48,6 +70,14 @@ uv run scripts/manual.py fetch   <url-or-file> <workdir> --product "Maker Model"
 uv run scripts/manual.py map     <workdir> [--ocr auto|always|never] [--ocr-langs eng+deu]
 uv run scripts/manual.py extract <workdir> --pages 3-18,42 --out trimmed.pdf --note "Left out: …"
 uv run scripts/manual.py render  guide.typ --out guide.pdf
+```
+
+`scripts/media.py` handles pictures and sound:
+
+```bash
+uv run scripts/media.py redraw  crop.png --labels "Filter" --out fig.png   # fal image edit
+uv run scripts/media.py narrate audio-script.md audio/ [--dry-run]         # one MP3 per track
+uv run scripts/media.py verify  audio-script.md audio/                     # Whisper check
 ```
 
 The workdir holds `original.pdf`, `source.json`, `map.json` and `pages/NNN.txt`.

@@ -1,7 +1,7 @@
 {
   "name": "useful-user-manuals",
-  "version": "0.2.0",
-  "description": "Turn bloated product manuals into useful ones: fetch the official PDF, trim it to your language and the sections you need, rewrite it into a clean manual, produce a one-task how-to guide, or turn photos of a foreign-language paper booklet into a dead-simple English step-by-step manual. Every output cites the original and says it was generated.",
+  "version": "0.3.0",
+  "description": "Turn bloated product manuals into useful ones: fetch the official PDF, trim it to your language and the sections you need, rewrite it into a clean manual, produce a one-task how-to guide, or turn photos of a foreign-language paper booklet into a dead-simple English step-by-step manual, redraw unusable diagrams with English labels, or make a narrated audio manual with one track per task. Every output cites the original and says it was generated.",
   "author": {
     "name": "Daniel Rosehill",
     "url": "https://github.com/danielrosehill"
@@ -15,6 +15,9 @@
     "ocr",
     "typst",
     "documentation",
-    "quick-start-guide"
+    "quick-start-guide",
+    "audio",
+    "tts",
+    "diagrams"
   ]
 }
