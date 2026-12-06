@@ -1,5 +1,5 @@
 // Skeleton for simple-manual. Copy to <workdir>/out/, fill in, render with manual.py render.
-// Images: paths relative to this file (e.g. "img/step-1.png").
+// Images: pass image("img/step-1.png") (path relative to this file), not a bare string.
 #import sys.inputs.templates + "/simple.typ": *
 #show: guide.with(
   title: "«Building / Using the Maker Model»",

@@ -25,3 +25,14 @@ uv run ${CLAUDE_PLUGIN_ROOT}/scripts/media.py redraw crop.png --out fig-03.png \
   If it fails, change the seed or the note and try once more; after two failures use the crop.
 - **Mark it as a redraw** in the document: caption it "Redrawn from <manual> p. N" with
   `#cite-src`, so the reader knows it is not the maker's artwork.
+
+## Lessons (2026-12-06, first three appliance manuals)
+
+- **Symbols and icons are where redraws fail.** A control panel redrawn from a photo got the
+  grill, fan and defrost symbols wrong on the first try and invented a stopwatch and lamp on the
+  second. Fix that worked: paste the real symbols, cropped from the manual, over the redraw, and
+  say so in the caption. Better still, show symbols as crops beside the text and redraw only
+  the panel layout.
+- **Numbered callouts keyed to a legend** (a detergent drawer, a panel) redraw well when the
+  labels are passed in `--labels`; so does cropping the foreign-language key out and setting an
+  English key beside the original drawing, which costs nothing.

@@ -59,6 +59,8 @@ Copy `${CLAUDE_PLUGIN_ROOT}/templates/example-simple.typ` to `<workdir>/out/<nam
 - Anything not in the original (a drill-bit size, a measurement, the reset procedure from
   another manual) goes in a `#tip`, `#gap` or `#inferred`, and is listed in one closing line.
 - `#cite-src[booklet p. N]` after each step, small and grey.
+- Pictures: `#step(3, "…", img: image("img/step-3.png"))[…]`. Write `image(...)` in your own
+  file; a bare path string would resolve against the template folder and fail.
 
 ## 4. Render, look, deliver
 

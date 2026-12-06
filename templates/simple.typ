@@ -9,6 +9,11 @@
   #grid(columns: (auto, 1fr), column-gutter: 12pt,
     circle(radius: 16pt, fill: black)[#set align(center + horizon); #text(white, 16pt, weight: "bold")[#n]],
     [#text(15pt, weight: "bold")[#title] #v(0.3em) #body])
-  #if img != none { v(0.3em); align(center, image(img, width: w)) }
+  // img takes image("path") written in the manual's own file. A bare path string would be
+  // resolved relative to this template, not the manual (bug found 2026-12-06), so refuse it.
+  #if img != none {
+    if type(img) == str { panic("step(img:) wants image(\"" + img + "\"), not a path string: Typst resolves a string relative to simple.typ") }
+    v(0.3em); align(center, block(width: w, { set image(width: 100%); img }))
+  }
 ]
 #let summary(body) = block(fill: luma(235), inset: 14pt, radius: 3pt, width: 100%)[#body]
