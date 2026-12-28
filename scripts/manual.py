@@ -10,6 +10,7 @@ Run with uv (pulls pypdf on the fly):
     uv run scripts/manual.py map     <workdir> [--ocr auto|always|never] [--ocr-langs eng+deu]
     uv run scripts/manual.py extract <workdir> --pages 1-4,9 --out trimmed.pdf [--title T] [--generator G]
     uv run scripts/manual.py cover   <workdir> --title T --out cover.pdf [--generator G]
+    uv run scripts/manual.py combine --part LABEL WORKDIR PAGES [--part ...] --title T --out all.pdf [--fit a4]
     uv run scripts/manual.py render  <file.typ> --out guide.pdf
 
 Workdir layout (one per product):
@@ -310,6 +311,116 @@ def cmd_extract(a) -> int:
     return 0
 
 
+PAPER = {"a4": (595.28, 841.89), "letter": (612.0, 792.0)}
+
+
+def add_fitted(writer, page, paper: str) -> None:
+    """Add the page scaled and centred on `paper`, turned to match the page's orientation.
+
+    Merges onto a blank page already owned by the writer: pypdf 7 refuses to transform
+    pages that still belong to a reader. The merge clips to the trim box, so set that to the
+    crop box to hide printer's marks without cutting visible content.
+    """
+    from pypdf import Transformation
+
+    box = page.cropbox
+    left, bottom, w, h = (float(x) for x in (box.left, box.bottom, box.width, box.height))
+    rot = page.rotation % 360
+    page.trimbox = box
+    t = Transformation().translate(-left, -bottom).rotate(-rot)
+    t = t.translate(*{0: (0, 0), 90: (0, w), 180: (w, h), 270: (h, 0)}[rot])
+    if rot in (90, 270):
+        w, h = h, w
+    pw, ph = PAPER[paper]
+    if w > h:
+        pw, ph = ph, pw
+    s = min(pw / w, ph / h)
+    t = t.scale(s).translate((pw - w * s) / 2, (ph - h * s) / 2)
+    writer.add_blank_page(width=pw, height=ph).merge_transformed_page(page, t)
+
+
+def copy_outline(reader, writer, items, index_of: dict[int, int], parent) -> None:
+    """Copy source bookmarks that point at kept pages; children of a dropped one move up."""
+    last = parent
+    for it in items:
+        if isinstance(it, list):
+            copy_outline(reader, writer, it, index_of, last)
+            continue
+        try:
+            n = reader.get_destination_page_number(it)
+        except Exception:  # broken or external destinations are common in vendor PDFs
+            n = None
+        last = parent
+        if n in index_of:
+            last = writer.add_outline_item(title=str(it.title), page_number=index_of[n], parent=parent)
+
+
+def cmd_combine(a) -> int:
+    from pypdf import PdfReader, PdfWriter
+
+    parts = []
+    for label, wd, spec in a.part:
+        workdir = Path(wd).expanduser()
+        reader = PdfReader(str(workdir / "original.pdf"))
+        n = len(reader.pages)
+        keep = list(range(1, n + 1)) if spec == "all" else parse_ranges(spec, n)
+        if not keep:
+            sys.exit(f"no pages selected for {label!r}")
+        parts.append({"label": label, "reader": reader, "keep": keep,
+                      "kept": f"all {n}" if spec == "all" else f"{spec} of {n}",
+                      "src": load_source(workdir)})
+
+    out = Path(a.out).expanduser()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    writer = PdfWriter()
+    with tempfile.TemporaryDirectory() as td:
+        cov = Path(td) / "cover.pdf"
+        cover_len = 1
+        while True:  # start pages depend on the cover's own length
+            start = cover_len + 1
+            for p in parts:
+                p["start"] = start
+                start += len(p["keep"])
+            data = {"title": a.title, "product": a.product, "generator": a.generator,
+                    "date": dt.date.today().isoformat(), "note": a.note,
+                    "parts": [{"label": p["label"], "start": p["start"], "pages": len(p["keep"]),
+                               "kept": p["kept"], "source_url": p["src"].get("source_url", ""),
+                               "retrieved": p["src"].get("retrieved_at", "")[:10],
+                               "sha256": p["src"].get("sha256", "")} for p in parts]}
+            typst_compile(TEMPLATES / "combined.typ", cov, {"data": json.dumps(data)})
+            got = len(PdfReader(str(cov)).pages)
+            if got <= cover_len:
+                break
+            cover_len = got
+        for pg in PdfReader(str(cov)).pages:
+            writer.add_page(pg)
+
+    writer.add_outline_item(title="Contents and sources", page_number=0)
+    for p in parts:
+        index_of: dict[int, int] = {}
+        outline = p["reader"].outline  # read before pages are modified by fitting
+        for k, num in enumerate(p["keep"]):
+            page = p["reader"].pages[num - 1]
+            if a.fit:
+                add_fitted(writer, page, a.fit)
+            else:
+                writer.add_page(page)
+            index_of.setdefault(num - 1, p["start"] - 1 + k)
+        top = writer.add_outline_item(title=p["label"], page_number=p["start"] - 1, bold=True)
+        copy_outline(p["reader"], writer, outline, index_of, top)
+    writer.add_metadata({
+        "/Title": a.title,
+        "/Creator": f"{a.generator} via Useful User Manuals",
+        "/Subject": "Combined from " + "; ".join(p["src"].get("source_url") or p["label"] for p in parts),
+    })
+    with open(out, "wb") as f:
+        writer.write(f)
+    print(json.dumps({"ok": True, "out": str(out), "total_pages": len(writer.pages),
+                      "parts": [{"label": p["label"], "start_page": p["start"], "pages": len(p["keep"])}
+                                for p in parts]}, ensure_ascii=False))
+    return 0
+
+
 def cmd_render(a) -> int:
     typ = Path(a.typ).expanduser().resolve()
     out = Path(a.out).expanduser()
@@ -347,6 +458,17 @@ def main() -> int:
             e.add_argument("--pages", required=True, help="e.g. 1-4,9,12-")
             e.add_argument("--no-cover", action="store_true")
         e.set_defaults(fn=fn)
+
+    c = sub.add_parser("combine", help="join page selections from several workdirs into one PDF")
+    c.add_argument("--part", nargs=3, action="append", required=True, metavar=("LABEL", "WORKDIR", "PAGES"),
+                   help="repeat per document, in order; PAGES like 1-4,9 or 'all'")
+    c.add_argument("--title", required=True)
+    c.add_argument("--product", default="")
+    c.add_argument("--out", required=True)
+    c.add_argument("--fit", choices=sorted(PAPER), help="scale every page onto one paper size")
+    c.add_argument("--generator", default="Claude")
+    c.add_argument("--note", default="", help="one line shown on the cover, e.g. what was left out")
+    c.set_defaults(fn=cmd_combine)
 
     r = sub.add_parser("render", help="compile a Typst guide that imports the plugin templates")
     r.add_argument("typ")
