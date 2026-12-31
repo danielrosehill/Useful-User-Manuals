@@ -1,7 +1,7 @@
 {
   "name": "useful-user-manuals",
-  "version": "0.4.0",
-  "description": "Turn bloated product manuals into useful ones: fetch the official PDF, trim it to your language and the sections you need, rewrite it into a clean manual, produce a quick start, a summary of a very long manual or a one-task how-to guide, combine several documents into one PDF, write a manual from a product page when none exists, turn photos of a foreign-language paper booklet into a dead-simple English step-by-step manual, redraw unusable diagrams with English labels, or make a narrated audio manual with one track per task. Every output cites the original and says it was generated.",
+  "version": "0.5.0",
+  "description": "Turn bloated product manuals into useful ones: fetch the official PDF, trim it to your language and the sections you need, rewrite it into a clean manual, produce a quick start, a summary of a very long manual or a one-task how-to guide, combine several documents into one PDF, write a manual from a product page when none exists, write illustrated assembly instructions for a flat-pack product that came with none, turn photos of a foreign-language paper booklet into a dead-simple English step-by-step manual, redraw unusable diagrams with English labels, or make a narrated audio manual with one track per task. Every output cites the original and says it was generated.",
   "author": {
     "name": "Daniel Rosehill",
     "url": "https://github.com/danielrosehill"
@@ -16,6 +16,7 @@
     "typst",
     "documentation",
     "quick-start-guide",
+    "assembly-instructions",
     "audio",
     "tts",
     "diagrams"

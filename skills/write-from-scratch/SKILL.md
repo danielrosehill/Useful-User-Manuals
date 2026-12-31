@@ -5,6 +5,8 @@ description: Write a user manual for a product that has none, or only a useless 
 
 # Write a manual from scratch
 
+Something that has to be *built* (shelving, furniture, a rack)? Use `assembly-guide`.
+
 There is no official manual to be faithful to, so the job is to keep **what is known, what a
 seller claims, and what is a guess** visibly apart. A confident invented manual is worse than none.
 
